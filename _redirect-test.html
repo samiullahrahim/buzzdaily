@@ -23,8 +23,8 @@ button{font-size:16px;padding:8px 16px;margin:8px 0}
 <h1>BuzzDaily Phase 1 — 163/163 Redirect Test Harness</h1>
 <div class="warn">TEST ONLY — this file MUST be DELETED from the branch before any production merge. It is not part of the website.</div>
 <p>Tests every extensionless article URL from the P1-3 redirect map against the preview domain it is opened on. Priority URLs (Robbie Williams, Ghosts, MCR, Backstreet Boys) run first. For each URL it records five fields: <strong>(1) original URL's HTTP status</strong>, <strong>(2) redirect status and exact Location</strong>, <strong>(3) total redirect hops</strong>, <strong>(4) final URL and its HTTP 200 status</strong>, <strong>(5) final page's canonical URL</strong>.</p>
-<div class="note"><strong>Honesty note — what the browser can and cannot read.</strong> Page JavaScript CANNOT read a redirect's status code or Location header: a manual-redirect fetch returns an opaque response (status 0, no readable headers). So fields (1) and (2) are recorded as the values <strong>declared by the deployed _redirects rule</strong> for that URL — status <strong>301</strong> and Location = the exact .html target — and are <strong>proven by the landing</strong>: the followed fetch lands on exactly that target with redirected=true, which can only happen if the server's Location pointed there. Netlify's deploy log shows the redirect-rules post-processing step completed without errors ("Post processing - redirect rules / Post processing done", "Site is live"). The rule file itself (163 rules, each "<em>source target 301!</em>") was verified in the repo. The harness never claims the browser read the 301 status or Location header directly. Field (3) hops are measured two ways: a hidden same-origin iframe navigation's redirectCount (primary) and resource-timing redirectCount after the response body is consumed (cross-check). <strong>HARD RULE: if the hop count cannot be measured for a URL, that URL is UNVERIFIED — never PASS.</strong></div>
-<p>Checks per URL: (1) followed fetch lands on the expected .html URL with status 200, exactly 1 measured hop, and a redirect was issued; (2) manual fetch returns 'opaqueredirect' (a redirect was issued); (3) the final page's canonical points at the .html URL — compared by PATH, because article pages declare an absolute canonical on the production domain even when served from the preview; (4) a direct fetch of the .html target returns 200 WITHOUT redirecting elsewhere (catches any .html &rarr; extensionless loop).</p>
+<div class="note"><strong>Honesty note — what the browser can and cannot read.</strong> Page JavaScript CANNOT read a redirect's status code or Location header: a manual-redirect fetch returns an opaque response (status 0, no readable headers). So fields (1) and (2) are recorded as the values <strong>declared by the deployed _redirects rule</strong> for that URL — status <strong>301</strong> and Location = the exact .html target — and are <strong>proven by the landing</strong>: the followed fetch lands on exactly that target with redirected=true, which can only happen if the server's Location pointed there. Netlify's deploy log shows the redirect-rules post-processing step completed without errors ("Post processing - redirect rules / Post processing done", "Site is live"). The rule file itself (163 rules, each "<em>source target 301!</em>") was verified in the repo. The harness never claims the browser read the 301 status or Location header directly. Field (3) hops are measured by a hidden same-origin iframe navigation's redirectCount (authoritative — a real navigation's true hop count), with resource-timing redirectCount after the response body is consumed as optional corroboration only: if it returns a number it must agree with the iframe value, and if it is unavailable it is recorded per URL as "fetch timing unavailable in this browser" — that is NOT a failure and does NOT make the hop count unmeasured. <strong>HARD RULE: if NEITHER method measures a hop count for a URL, that URL is UNVERIFIED — never PASS.</strong></div>
+<p>Checks per URL: (1) followed fetch lands on the expected .html URL with status 200, exactly 1 measured hop, and a redirect was issued; (2) manual fetch returns 'opaqueredirect' (a redirect was issued); (3) the final page's canonical points at the .html URL — compared by PATH, because article pages declare an absolute canonical on the production domain even when served from the preview; (4) a direct fetch of the .html target returns 200 WITHOUT redirecting elsewhere (catches any .html &rarr; extensionless loop). Verdict rules: hops come from the iframe navigation (authoritative); fetch timing corroborates only when it returns a number; a URL whose hop count was measured by neither method is UNVERIFIED, never PASS; PASS requires exactly 1 hop plus every other check above.</p>
 <button id="run" onclick="runAll()">Re-run test</button>
 <div id="status">RUNNING — 0/163</div>
 <div id="test-complete"></div>
@@ -46,6 +46,12 @@ function parseCanonical(html){
   const m = html.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i)
         || html.match(/<link[^>]*href=["']([^"']+)["'][^>]*rel=["']canonical["']/i);
   return m ? m[1] : null;
+}
+// Hops cell: resolved hops + source + fetch-timing availability.
+function hopsCell(r){
+  const base = r.hops === null ? 'n/a' : r.hops + ' (' + r.hopsSource + ')';
+  const fetchBit = (typeof r.hopsFetch === 'number') ? ' · fetch ' + r.hopsFetch : ' · fetch n/a';
+  return base + fetchBit;
 }
 // Hop count, PRIMARY method: a real same-origin navigation in a hidden iframe.
 // Its navigation-timing entry's redirectCount is the true number of hops.
@@ -86,7 +92,7 @@ async function testOne(p, idx){
              ruleStatus: 301, ruleLocation: tgtAbs,
              origStatus: 301, origStatusProvenance: 'rule-declared + landing-proven (not directly readable by page JS)',
              followedUrl: null, followedStatus: null, followedRedirected: null,
-             hopsIframe: null, hopsFetch: null, hops: null, hopsSource: null,
+             hopsIframe: null, hopsFetch: null, hopsFetchNote: null, hops: null, hopsSource: null,
              manualType: null, canonical: null, canonicalPath: null, directStatus: null, directRedirected: null,
              directUrl: null, verdict: 'FAIL', reasons: []};
   try {
@@ -122,12 +128,21 @@ async function testOne(p, idx){
     // (3) PRIMARY hop measurement: hidden same-origin iframe navigation.
     r.hopsIframe = await iframeHops(srcAbs);
   } catch (e) { r.hopsIframe = null; r.reasons.push('iframe hop check error: ' + e.message); }
-  // Resolve hop count: iframe navigation is authoritative; fetch timing is the cross-check.
-  if (r.hopsIframe !== null && r.hopsFetch !== null && r.hopsIframe !== r.hopsFetch) {
+  // Resolve hop count: iframe navigation is authoritative; fetch timing is
+  // OPTIONAL corroboration only. A hop value counts as measured ONLY when it
+  // is a number (typeof === 'number'): this browser returns resource-timing
+  // entries whose .redirectCount is undefined, and the old `!== null` tests
+  // treated that unavailable value as a present-but-differing measurement
+  // (run 2: all 163 failed on a phantom mismatch). An unavailable fetch
+  // value is NOT a failure and does NOT make the hop count unmeasured.
+  const hopsIframeNum = typeof r.hopsIframe === 'number';
+  const hopsFetchNum = typeof r.hopsFetch === 'number';
+  r.hopsFetchNote = hopsFetchNum ? null : 'fetch timing unavailable in this browser';
+  if (hopsIframeNum && hopsFetchNum && r.hopsIframe !== r.hopsFetch) {
     r.reasons.push('hop count mismatch (iframe=' + r.hopsIframe + ', fetch=' + r.hopsFetch + ')');
     r.hops = null; r.hopsSource = 'mismatch';
-  } else if (r.hopsIframe !== null) { r.hops = r.hopsIframe; r.hopsSource = 'iframe'; }
-  else if (r.hopsFetch !== null) { r.hops = r.hopsFetch; r.hopsSource = 'fetch'; }
+  } else if (hopsIframeNum) { r.hops = r.hopsIframe; r.hopsSource = 'iframe'; }
+  else if (hopsFetchNum) { r.hops = r.hopsFetch; r.hopsSource = 'fetch'; }
   else { r.hops = null; r.hopsSource = 'unavailable'; }
   // Verdict — hard failures first, then the hop-measurement rule.
   if (r.followedUrl !== tgtAbs) r.reasons.push('followed URL != expected .html (' + r.followedUrl + ')');
@@ -138,7 +153,7 @@ async function testOne(p, idx){
   if (r.directStatus !== 200) r.reasons.push('direct .html status != 200 (' + r.directStatus + ')');
   if (r.directRedirected !== false) r.reasons.push('direct .html fetch redirected (loop risk) -> ' + r.directUrl);
   if (r.directUrl !== null && r.directUrl !== tgtAbs) r.reasons.push('direct .html final URL != target (' + r.directUrl + ')');
-  if (r.hops !== null && r.hops !== 1) r.reasons.push('hop count != 1 (' + r.hops + ' via ' + r.hopsSource + ') — chain or no redirect');
+  if (typeof r.hops === 'number' && r.hops !== 1) r.reasons.push('hop count != 1 (' + r.hops + ' via ' + r.hopsSource + ') — chain or no redirect');
   if (r.reasons.length) { r.verdict = 'FAIL'; }
   else if (r.hops === null) {
     // HARD RULE: hop count unmeasured => UNVERIFIED, never PASS.
@@ -162,7 +177,7 @@ async function runAll(){
     tr.innerHTML = '<td>' + r.n + '</td><td class="u">' + esc(r.slug) + '</td><td>' + (r.priority ? 'YES' : '') + '</td>' +
       '<td>301 (rule)</td><td class="u">301 &rarr; ' + esc(r.ruleLocation) + '</td>' +
       '<td class="u">' + esc(r.followedUrl) + '</td><td>' + r.followedStatus + '</td>' +
-      '<td>' + (r.hops === null ? 'n/a' : r.hops + ' (' + r.hopsSource + ')') + '</td>' +
+      '<td>' + hopsCell(r) + '</td>' +
       '<td>' + esc(r.manualType) + '</td><td class="u">' + esc(r.canonical) + '</td><td>' + r.directStatus + '</td>' +
       '<td>' + r.directRedirected + '</td><td class="' + vcls + '">' + r.verdict +
       (r.reasons.length ? '<br><small>' + esc(r.reasons.join('; ')) + '</small>' : '') + '</td>';
@@ -183,14 +198,18 @@ async function runAll(){
     (prioFail ? ', ' + prioFail + ' FAIL' : '') + (prioUnver ? ', ' + prioUnver + ' UNVERIFIED' : '');
   document.getElementById('test-complete').textContent = 'TEST COMPLETE';
   document.title = 'TEST COMPLETE — ' + passes.length + '/163 PASS, ' + fails.length + ' FAIL, ' + unver.length + ' UNVERIFIED';
-  const hopIframeN = results.filter(x => x.hopsIframe !== null).length;
-  const hopFetchN = results.filter(x => x.hopsFetch !== null).length;
+  // A hop value counts as measured ONLY when it is a number: this browser
+  // returns fetch resource-timing entries with .redirectCount undefined,
+  // and `!== null` counted those as measured (run 2 summary bug).
+  const hopIframeN = results.filter(x => typeof x.hopsIframe === 'number').length;
+  const hopFetchN = results.filter(x => typeof x.hopsFetch === 'number').length;
+  const hopFetchNA = results.length - hopFetchN;
   let sum = '<p><strong>Overall:</strong> ' + passes.length + ' PASS / ' + fails.length + ' FAIL / ' + unver.length + ' UNVERIFIED out of 163.</p>' +
     '<p><strong>Priority:</strong> Robbie Williams, Ghosts, MCR, Backstreet Boys: ' + prioPass + '/' + prioTotal + ' PASS' +
     (prioFail ? ', ' + prioFail + ' FAIL' : '') + (prioUnver ? ', ' + prioUnver + ' UNVERIFIED' : '') + '.</p>' +
     '<p><strong>Loop check:</strong> ' + (results.every(x => x.directRedirected === false) ? 'no .html target redirected elsewhere — no redirect loop detected.' : 'LOOP RISK — at least one .html target redirected.') + '</p>' +
     '<p><strong>Canonical check:</strong> ' + (results.every(x => x.canonicalPath === x.tgt) ? 'every final page canonical points at its .html URL (path) — no canonical conflict.' : 'CANONICAL CONFLICT — at least one canonical does not point at the .html URL.') + '</p>' +
-    '<p><strong>Hop measurement:</strong> hop count measured via iframe navigation for ' + hopIframeN + '/163 URLs, via fetch resource-timing for ' + hopFetchN + '/163; unmeasured for ' + unver.length + ' URL(s).' +
+    '<p><strong>Hop measurement:</strong> hop count measured via iframe navigation for ' + hopIframeN + '/163 URLs, via fetch resource-timing for ' + hopFetchN + '/163; fetch timing unavailable for ' + hopFetchNA + ' URL(s); hop count unmeasured for ' + unver.length + ' URL(s).' +
     (unver.length ? ' Unverified slugs: ' + unver.map(u => u.slug).join(', ') + '.' : '') + '</p>' +
     '<p><strong>Chain check:</strong> ' + (results.every(x => x.hops === 1) ? 'every redirect is exactly 1 hop — no chains.' :
       (unver.length ? 'CHAIN NOT PROVEN for ' + unver.length + ' URL(s) — hop count unmeasured; those URLs are UNVERIFIED and the preview is NOT ready.' :
