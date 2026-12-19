@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  
-  <url><loc>https://dailybuzz-news.netlify.app/</loc><lastmod>2026-12-12</lastmod>
+  <url><loc>https://dailybuzz-news.netlify.app/</loc><lastmod>2026-12-19</lastmod>
 
 
 <changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/chi-mcbride-cause-of-death-revealed-heart-disease.html</loc><lastmod>2026-12-19</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/susie-fowler-watt-leaves-bbc-look-east-35-years.html</loc><lastmod>2026-12-19</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/genevieve-bujold-dies-aged-84-anne-of-the-thousand-days.html</loc><lastmod>2026-12-19</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dailybuzz-news.netlify.app/assets/articles/punch-the-monkey-dies-fans-queue-flowers-ichikawa-zoo.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dailybuzz-news.netlify.app/assets/articles/robert-de-niro-hosts-snl-tonight-oldest-man-83.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dailybuzz-news.netlify.app/assets/articles/mike-bushell-leaves-bbc-breakfast-after-37-years.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -199,22 +201,13 @@
   <url><loc>https://dailybuzz-news.netlify.app/assets/articles/avengers-doomsday-first-reactions-premiere-robert-downey-jr-doctor-doom.html</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dailybuzz-news.netlify.app/assets/articles/katie-price-mum-amy-price-dies-aged-74.html</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dailybuzz-news.netlify.app/assets/articles/love-island-australia-2026-final-four-live-finale-vote.html</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/eamonn-holmes-girlfriend-katie-alexander-visits-grave-belfast-funeral.html</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/prince-harry-meghan-markle-christmas-card-2026-archie-lilibet-uk-home.html</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/brooke-shields-husband-chris-henchy-arrested-dwi-hamptons-hit-and-run.html</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/survivor-51-winner-sharonda-cox-unanimous-vote-perfect-game.html</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/dan-ewing-home-and-away-refused-bail-27-charges-brisbane.html</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/shiloh-jolie-first-public-statement-plea-for-privacy.html</loc><lastmod>2026-12-17</lastmod></url>
-  <url>
-    <loc>https://dailybuzz-news.netlify.app/assets/articles/michael-durrell-beverly-hills-90210-matlock-dies-87.html</loc>
-    <lastmod>2026-12-18</lastmod>
-  </url>
-  <url>
-    <loc>https://dailybuzz-news.netlify.app/assets/articles/josie-gibson-pregnant-second-child-this-morning-announcement.html</loc>
-    <lastmod>2026-12-18</lastmod>
-  </url>
-  <url>
-    <loc>https://dailybuzz-news.netlify.app/assets/articles/donnie-wahlberg-tribute-blue-bloods-makeup-artist-nicole-cerro-dies-37.html</loc>
-    <lastmod>2026-12-18</lastmod>
-  </url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/eamonn-holmes-girlfriend-katie-alexander-visits-grave-belfast-funeral.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/prince-harry-meghan-markle-christmas-card-2026-archie-lilibet-uk-home.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/brooke-shields-husband-chris-henchy-arrested-dwi-hamptons-hit-and-run.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/survivor-51-winner-sharonda-cox-unanimous-vote-perfect-game.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/dan-ewing-home-and-away-refused-bail-27-charges-brisbane.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/shiloh-jolie-first-public-statement-plea-for-privacy.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/michael-durrell-beverly-hills-90210-matlock-dies-87.html</loc><lastmod>2026-12-18</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/josie-gibson-pregnant-second-child-this-morning-announcement.html</loc><lastmod>2026-12-18</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dailybuzz-news.netlify.app/assets/articles/donnie-wahlberg-tribute-blue-bloods-makeup-artist-nicole-cerro-dies-37.html</loc><lastmod>2026-12-18</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
